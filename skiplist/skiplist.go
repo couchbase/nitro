@@ -81,9 +81,17 @@ func New() *Skiplist {
 	return NewWithConfig(DefaultConfig())
 }
 
+// MemoryMgmtSupported reports whether the skiplist honours UseMemoryMgmt on
+// this architecture. When it returns false, NewWithConfig ignores
+// UseMemoryMgmt: nodes are allocated on the Go heap, and Malloc, Free and
+// BarrierDestructor are never called.
+func MemoryMgmtSupported() bool {
+	return runtime.GOARCH == "amd64" || runtime.GOARCH == "arm64"
+}
+
 // NewWithConfig creates a config from given config
 func NewWithConfig(cfg Config) *Skiplist {
-	if runtime.GOARCH != "amd64" && runtime.GOARCH != "arm64" {
+	if !MemoryMgmtSupported() {
 		cfg.UseMemoryMgmt = false
 	}
 
